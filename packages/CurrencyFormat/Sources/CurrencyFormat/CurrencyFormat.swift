@@ -52,19 +52,19 @@ public func currencyDecimalDigits(_ currency: String) -> Int {
     return (currencyFormatterEntries[currency] ?? currencyFormatterEntries["USD"])?.decimalDigits ?? 2
 }
 
+func currencyAmount(fractional value: Double, decimalDigits: Int) -> Int64? {
+    let amount = (value * pow(10.0, Double(decimalDigits))).rounded()
+    guard amount.isFinite, abs(amount) < Double(Int64.max) else {
+        return nil
+    }
+    return Int64(amount)
+}
+
 public func fractionalToCurrencyAmount(value: Double, currency: String) -> Int64? {
     guard let entry = currencyFormatterEntries[currency] ?? currencyFormatterEntries["USD"] else {
         return nil
     }
-    var factor: Double = 1.0
-    for _ in 0 ..< entry.decimalDigits {
-        factor *= 10.0
-    }
-    if value > Double(Int64.max) / factor {
-        return nil
-    } else {
-        return Int64(value * factor)
-    }
+    return currencyAmount(fractional: value, decimalDigits: entry.decimalDigits)
 }
 
 public func formatCurrencyAmount(_ amount: Int64, currency: String) -> String {
@@ -79,12 +79,7 @@ public func formatCurrencyAmount(_ amount: Int64, currency: String) -> String {
                 result.append(" ")
             }
         }
-        
-        if currency == "TON" {
-            var pb = 0
-            pb += 1;
-        }
-        
+
         // Handle integer part with thousands separator
         var integerPart = abs(amount)
         var fractional: [Character] = []

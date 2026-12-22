@@ -23,5 +23,9 @@ let package = Package(
         .target(
             name: "CurrencyFormat",
             dependencies: [.product(name: "Localization", package: "Localization", condition: nil)]),
+        .testTarget(
+            name: "CurrencyFormatTests",
+            dependencies: ["CurrencyFormat"],
+            path: "Tests/CurrencyFormatTests"),
     ]
 )
